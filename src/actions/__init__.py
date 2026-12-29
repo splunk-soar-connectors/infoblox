@@ -18,10 +18,25 @@ from soar_sdk.app import App
 
 from .block_domain import BlockDomainOutput, BlockDomainParams, block_domain
 from .block_ip import BlockIpOutput, BlockIpParams, block_ip
-from .get_network_info import GetNetworkInfoOutput, GetNetworkInfoParams, GetNetworkInfoSummary, get_network_info
-from .get_system_info import GetSystemInfoOutput, GetSystemInfoParams, GetSystemInfoSummary, get_system_info
+from .get_network_info import (
+    GetNetworkInfoOutput,
+    GetNetworkInfoParams,
+    GetNetworkInfoSummary,
+    get_network_info,
+)
+from .get_system_info import (
+    GetSystemInfoOutput,
+    GetSystemInfoParams,
+    GetSystemInfoSummary,
+    get_system_info,
+)
 from .list_hosts import ListHostsOutput, ListHostsParams, ListHostsSummary, list_hosts
-from .list_network_view import ListNetworkViewOutput, ListNetworkViewParams, ListNetworkViewSummary, list_network_view
+from .list_network_view import (
+    ListNetworkViewOutput,
+    ListNetworkViewParams,
+    ListNetworkViewSummary,
+    list_network_view,
+)
 from .list_rpz import ListRpzOutput, ListRpzParams, ListRpzSummary, list_rpz
 from .make_request import make_request
 from .unblock_domain import UnblockDomainOutput, UnblockDomainParams, unblock_domain

@@ -52,7 +52,9 @@ class UnblockIpParams(Params):
 
 class UnblockIpOutput(ActionOutput):
     reference_link: str | None = OutputField(
-        example_values=["record:rpz:cname:ipaddress/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5.test_zone/default"]
+        example_values=[
+            "record:rpz:cname:ipaddress/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5.test_zone/default"
+        ]
     )
 
 

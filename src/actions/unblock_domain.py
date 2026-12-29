@@ -52,7 +52,9 @@ class UnblockDomainParams(Params):
 
 class UnblockDomainOutput(ActionOutput):
     reference_link: str | None = OutputField(
-        example_values=["record:rpz:cname/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:www.test.abc.test_zone/default"]
+        example_values=[
+            "record:rpz:cname/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:www.test.abc.test_zone/default"
+        ]
     )
 
 

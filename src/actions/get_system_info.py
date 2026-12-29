@@ -78,8 +78,12 @@ class GetSystemInfoParams(Params):
 
 class GetSystemInfoOutput(ActionOutput):
     # Table fields follow declaration order; other raw WAPI fields follow.
-    address: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["10.0.0.5"], column_name="Host IP")
-    client_hostname: str | None = OutputField(cef_types=["host name"], column_name="Client Host Name")
+    address: str | None = OutputField(
+        cef_types=["ip", "ipv6"], example_values=["10.0.0.5"], column_name="Host IP"
+    )
+    client_hostname: str | None = OutputField(
+        cef_types=["host name"], column_name="Client Host Name"
+    )
     server_host_name: str | None = OutputField(
         cef_types=["host name"],
         example_values=["test-01.lab.test.local"],
@@ -99,7 +103,9 @@ class GetSystemInfoOutput(ActionOutput):
         example_values=["lease/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5/default"],
     )
     billing_class: str | None = None
-    hardware: str | None = OutputField(cef_types=["mac address"], example_values=["0a:10:10:a0:a0:10"])
+    hardware: str | None = OutputField(
+        cef_types=["mac address"], example_values=["0a:10:10:a0:a0:10"]
+    )
     ipv6_duid: str | None = None
     ipv6_iaid: str | None = None
     ipv6_preferred_lifetime: float | None = OutputField(example_values=[604800])
@@ -115,7 +121,9 @@ class GetSystemInfoOutput(ActionOutput):
     option: str | None = None
     protocol: str | None = OutputField(example_values=["IPV4"])
     remote_id: str | None = None
-    served_by: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["10.0.0.7"], column_name="Served By")
+    served_by: str | None = OutputField(
+        cef_types=["ip", "ipv6"], example_values=["10.0.0.7"], column_name="Served By"
+    )
     tsfp: str | None = OutputField(example_values=["1504274705"])
     tstp: str | None = OutputField(example_values=["1504274905"])
     uid: str | None = None
@@ -126,7 +134,9 @@ class GetSystemInfoOutput(ActionOutput):
 class GetSystemInfoSummary(ActionOutput):
     binding_state: str | None = None
     is_static_ip: bool | None = OutputField(example_values=[True, False])
-    mac_address: str | None = OutputField(cef_types=["mac address"], example_values=["0a:10:10:a0:a0:10"])
+    mac_address: str | None = OutputField(
+        cef_types=["mac address"], example_values=["0a:10:10:a0:a0:10"]
+    )
     never_ends: bool | None = OutputField(example_values=[True, False])
 
 
@@ -184,7 +194,9 @@ def _get_system_info_handler(client: InfobloxClient, params: GetSystemInfoParams
                 INFOBLOX_JSON_CONTEXT_NAME_SEARCH: hostname,
                 INFOBLOX_PARAM_VIEW: INFOBLOX_NETWORK_VIEW_DEFAULT,
             }
-            host_rows = client.wapi_request(INFOBLOX_RECORDS_IPv6_ENDPOINT, params=host_query, method="get")
+            host_rows = client.wapi_request(
+                INFOBLOX_RECORDS_IPv6_ENDPOINT, params=host_query, method="get"
+            )
 
     if not lease_rows and not host_rows:
         return {
@@ -212,7 +224,9 @@ def _get_system_info_handler(client: InfobloxClient, params: GetSystemInfoParams
                     INFOBLOX_JSON_CLIENT_HOSTNAME: name,
                     INFOBLOX_JSON_HARDWARE: discovered.get(INFOBLOX_JSON_MAC_ADDRESS),
                     INFOBLOX_JSON_OS: discovered.get(INFOBLOX_JSON_OS),
-                    INFOBLOX_JSON_ADDRESS: host.get(INFOBLOX_JSON_A_IP, host.get(INFOBLOX_JSON_AAAA_IP)),
+                    INFOBLOX_JSON_ADDRESS: host.get(
+                        INFOBLOX_JSON_A_IP, host.get(INFOBLOX_JSON_AAAA_IP)
+                    ),
                 }
                 if host.get(INFOBLOX_JSON_A_IP) and is_address(host[INFOBLOX_JSON_A_IP]):
                     item[INFOBLOX_JSON_PROTOCOL] = INFOBLOX_PROTOCOL_IPV4
@@ -234,9 +248,13 @@ def _get_system_info_handler(client: InfobloxClient, params: GetSystemInfoParams
                     None,
                 )
                 if matching_host:
-                    lease[INFOBLOX_JSON_OS] = matching_host.get(INFOBLOX_JSON_DISCOVERED_DATA, {}).get(INFOBLOX_JSON_OS)
+                    lease[INFOBLOX_JSON_OS] = matching_host.get(
+                        INFOBLOX_JSON_DISCOVERED_DATA, {}
+                    ).get(INFOBLOX_JSON_OS)
             for time_key in (INFOBLOX_JSON_CLTT, INFOBLOX_JSON_STARTS, INFOBLOX_JSON_ENDS):
-                lease[time_key] = time.strftime(INFOBLOX_JSON_DATE_FORMAT, time.localtime(lease[time_key]))
+                lease[time_key] = time.strftime(
+                    INFOBLOX_JSON_DATE_FORMAT, time.localtime(lease[time_key])
+                )
             summary[INFOBLOX_JSON_MAC_ADDRESS] = lease[INFOBLOX_JSON_HARDWARE]
             summary[INFOBLOX_JSON_BINDING_STATE] = lease[INFOBLOX_JSON_BINDING_STATE]
             summary[INFOBLOX_JSON_NEVER_ENDS] = lease[INFOBLOX_JSON_NEVER_ENDS]

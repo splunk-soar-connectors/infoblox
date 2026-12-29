@@ -33,10 +33,22 @@ ACTION_CONTRACTS = {
         "verbose": "",
         "parameters": {},
         "output": {
-            "action_result.data.*._ref": ("string", [], ["networkview/AA1aAa1aaAaa1Aa1aAa:default/true"], None, None),
+            "action_result.data.*._ref": (
+                "string",
+                [],
+                ["networkview/AA1aAa1aaAaa1Aa1aAa:default/true"],
+                None,
+                None,
+            ),
             "action_result.data.*.comment": ("string", [], ["Test comment"], None, None),
             "action_result.data.*.is_default": ("boolean", [], [True, False], "Default", 1),
-            "action_result.data.*.name": ("string", ["infoblox view"], ["default"], "Network View", 0),
+            "action_result.data.*.name": (
+                "string",
+                ["infoblox view"],
+                ["default"],
+                "Network View",
+                0,
+            ),
             "action_result.summary.total_network_view": ("numeric", [], [2], None, None),
         },
     },
@@ -56,13 +68,27 @@ ACTION_CONTRACTS = {
             "action_result.data.*._ref": (
                 "string",
                 [],
-                ["range/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.1/10.254.254.254/Internal%20Networks"],
+                [
+                    "range/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.1/10.254.254.254/Internal%20Networks"
+                ],
                 None,
                 None,
             ),
             "action_result.data.*.comment": ("string", [], ["Example of a comment"], "Comment", 2),
-            "action_result.data.*.network": ("string", ["ip", "ipv6", "cidr"], ["10.0.0.0/8"], "Network", 0),
-            "action_result.data.*.network_view": ("string", ["infoblox view"], ["Internal Networks"], "Network View", 1),
+            "action_result.data.*.network": (
+                "string",
+                ["ip", "ipv6", "cidr"],
+                ["10.0.0.0/8"],
+                "Network",
+                0,
+            ),
+            "action_result.data.*.network_view": (
+                "string",
+                ["infoblox view"],
+                ["Internal Networks"],
+                "Network View",
+                1,
+            ),
             "action_result.summary.number_of_matching_networks": ("numeric", [], [1], None, None),
         },
     },
@@ -73,25 +99,70 @@ ACTION_CONTRACTS = {
         "description": "Get the leases for the given IP/domain",
         "verbose": "Default value for <b>network_view</b> is 'default'. This action will not fetch system "
         "information of a host that has static IP and belongs to a non-default network view.",
-        "parameters": {"ip_hostname": ("string", True, None, "IP/Hostname"), "network_view": ("string", False, "default", "Network view")},
+        "parameters": {
+            "ip_hostname": ("string", True, None, "IP/Hostname"),
+            "network_view": ("string", False, "default", "Network view"),
+        },
         "output": {
-            "action_result.parameter.ip_hostname": ("string", ["ip", "ipv6", "host name"], None, None, None),
-            "action_result.parameter.network_view": ("string", ["infoblox view"], None, "Network View", 0),
-            "action_result.data.*._ref": ("string", [], ["lease/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5/default"], None, None),
+            "action_result.parameter.ip_hostname": (
+                "string",
+                ["ip", "ipv6", "host name"],
+                None,
+                None,
+                None,
+            ),
+            "action_result.parameter.network_view": (
+                "string",
+                ["infoblox view"],
+                None,
+                "Network View",
+                0,
+            ),
+            "action_result.data.*._ref": (
+                "string",
+                [],
+                ["lease/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5/default"],
+                None,
+                None,
+            ),
             "action_result.data.*.address": ("string", ["ip", "ipv6"], ["10.0.0.5"], "Host IP", 1),
             "action_result.data.*.billing_class": ("string", [], None, None, None),
             "action_result.data.*.binding_state": ("string", [], ["FREE"], "Binding State", 5),
-            "action_result.data.*.client_hostname": ("string", ["host name"], None, "Client Host Name", 2),
-            "action_result.data.*.cltt": ("string", [], ["2010-10-10 10:11:12"], "Client Last Transaction Time", 8),
+            "action_result.data.*.client_hostname": (
+                "string",
+                ["host name"],
+                None,
+                "Client Host Name",
+                2,
+            ),
+            "action_result.data.*.cltt": (
+                "string",
+                [],
+                ["2010-10-10 10:11:12"],
+                "Client Last Transaction Time",
+                8,
+            ),
             "action_result.data.*.ends": ("string", [], ["2010-10-10 12:11:12"], "Ends", 7),
-            "action_result.data.*.hardware": ("string", ["mac address"], ["0a:10:10:a0:a0:10"], None, None),
+            "action_result.data.*.hardware": (
+                "string",
+                ["mac address"],
+                ["0a:10:10:a0:a0:10"],
+                None,
+                None,
+            ),
             "action_result.data.*.ipv6_duid": ("string", [], None, None, None),
             "action_result.data.*.ipv6_iaid": ("string", [], None, None, None),
             "action_result.data.*.ipv6_preferred_lifetime": ("numeric", [], [604800], None, None),
             "action_result.data.*.ipv6_prefix_bits": ("numeric", [], [48], None, None),
             "action_result.data.*.is_invalid_mac": ("boolean", [], [True, False], None, None),
             "action_result.data.*.network": ("string", [], None, "Network", 9),
-            "action_result.data.*.network_view": ("string", ["infoblox view"], ["default"], None, None),
+            "action_result.data.*.network_view": (
+                "string",
+                ["infoblox view"],
+                ["default"],
+                None,
+                None,
+            ),
             "action_result.data.*.never_ends": ("boolean", [], [True, False], None, None),
             "action_result.data.*.never_starts": ("boolean", [], [True, False], None, None),
             "action_result.data.*.next_binding_state": ("string", [], ["ACTIVE"], None, None),
@@ -102,8 +173,20 @@ ACTION_CONTRACTS = {
             "action_result.data.*.os": ("string", [], ["Linux"], "OS", 4),
             "action_result.data.*.protocol": ("string", [], ["IPV4"], None, None),
             "action_result.data.*.remote_id": ("string", [], None, None, None),
-            "action_result.data.*.served_by": ("string", ["ip", "ipv6"], ["10.0.0.7"], "Served By", 10),
-            "action_result.data.*.server_host_name": ("string", ["host name"], ["test-01.lab.test.local"], "Server Host Name", 3),
+            "action_result.data.*.served_by": (
+                "string",
+                ["ip", "ipv6"],
+                ["10.0.0.7"],
+                "Served By",
+                10,
+            ),
+            "action_result.data.*.server_host_name": (
+                "string",
+                ["host name"],
+                ["test-01.lab.test.local"],
+                "Server Host Name",
+                3,
+            ),
             "action_result.data.*.starts": ("string", [], ["2010-10-10 10:11:12"], "Starts", 6),
             "action_result.data.*.tsfp": ("string", [], ["1504274705"], None, None),
             "action_result.data.*.tstp": ("string", [], ["1504274905"], None, None),
@@ -112,7 +195,13 @@ ACTION_CONTRACTS = {
             "action_result.data.*.variable": ("string", [], ['lt="undefined"'], None, None),
             "action_result.summary.binding_state": ("string", [], None, None, None),
             "action_result.summary.is_static_ip": ("boolean", [], [True, False], None, None),
-            "action_result.summary.mac_address": ("string", ["mac address"], ["0a:10:10:a0:a0:10"], None, None),
+            "action_result.summary.mac_address": (
+                "string",
+                ["mac address"],
+                ["0a:10:10:a0:a0:10"],
+                None,
+                None,
+            ),
             "action_result.summary.never_ends": ("boolean", [], [True, False], None, None),
         },
     },
@@ -132,12 +221,26 @@ ACTION_CONTRACTS = {
         },
         "output": {
             "action_result.parameter.ip": ("string", ["ip", "ipv6", "cidr"], None, "IP", 0),
-            "action_result.parameter.network_view": ("string", ["infoblox view"], None, "Network View", 2),
-            "action_result.parameter.rp_zone": ("string", ["infoblox rpz"], None, "Response Policy Zone", 1),
+            "action_result.parameter.network_view": (
+                "string",
+                ["infoblox view"],
+                None,
+                "Network View",
+                2,
+            ),
+            "action_result.parameter.rp_zone": (
+                "string",
+                ["infoblox rpz"],
+                None,
+                "Response Policy Zone",
+                1,
+            ),
             "action_result.data.*.reference_link": (
                 "string",
                 [],
-                ["record:rpz:cname:ipaddress/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5.test_zone/default"],
+                [
+                    "record:rpz:cname:ipaddress/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5.test_zone/default"
+                ],
                 None,
                 None,
             ),
@@ -170,12 +273,26 @@ ACTION_CONTRACTS = {
         "output": {
             "action_result.parameter.comment": ("string", [], None, None, None),
             "action_result.parameter.ip": ("string", ["ip", "ipv6", "cidr"], None, "IP", 0),
-            "action_result.parameter.network_view": ("string", ["infoblox view"], None, "Network View", 2),
-            "action_result.parameter.rp_zone": ("string", ["infoblox rpz"], None, "Response Policy Zone", 1),
+            "action_result.parameter.network_view": (
+                "string",
+                ["infoblox view"],
+                None,
+                "Network View",
+                2,
+            ),
+            "action_result.parameter.rp_zone": (
+                "string",
+                ["infoblox rpz"],
+                None,
+                "Response Policy Zone",
+                1,
+            ),
             "action_result.data.*.reference_link": (
                 "string",
                 [],
-                ["record:rpz:cname:ipaddress/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5.test_zone/default"],
+                [
+                    "record:rpz:cname:ipaddress/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.5.test_zone/default"
+                ],
                 None,
                 None,
             ),
@@ -197,12 +314,26 @@ ACTION_CONTRACTS = {
         },
         "output": {
             "action_result.parameter.domain": ("string", ["domain", "url"], None, "Domain", 0),
-            "action_result.parameter.network_view": ("string", ["infoblox view"], None, "Network View", 2),
-            "action_result.parameter.rp_zone": ("string", ["infoblox rpz"], None, "Response Policy Zone", 1),
+            "action_result.parameter.network_view": (
+                "string",
+                ["infoblox view"],
+                None,
+                "Network View",
+                2,
+            ),
+            "action_result.parameter.rp_zone": (
+                "string",
+                ["infoblox rpz"],
+                None,
+                "Response Policy Zone",
+                1,
+            ),
             "action_result.data.*.reference_link": (
                 "string",
                 [],
-                ["record:rpz:cname/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:www.test.abc.test_zone/default"],
+                [
+                    "record:rpz:cname/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:www.test.abc.test_zone/default"
+                ],
                 None,
                 None,
             ),
@@ -233,12 +364,20 @@ ACTION_CONTRACTS = {
         "output": {
             "action_result.parameter.comment": ("string", [], None, None, None),
             "action_result.parameter.domain": ("string", ["domain", "url"], None, "Domain", 0),
-            "action_result.parameter.network_view": ("string", ["infoblox view"], None, "Network View", 2),
+            "action_result.parameter.network_view": (
+                "string",
+                ["infoblox view"],
+                None,
+                "Network View",
+                2,
+            ),
             "action_result.parameter.rp_zone": ("string", ["infoblox rpz"], None, "RP Zone", 1),
             "action_result.data.*.reference_link": (
                 "string",
                 [],
-                ["record:rpz:cname/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:www.test.abc.test_zone/default"],
+                [
+                    "record:rpz:cname/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:www.test.abc.test_zone/default"
+                ],
                 None,
                 None,
             ),
@@ -253,11 +392,29 @@ ACTION_CONTRACTS = {
         "parameters": {"network_view": ("string", False, "default", "Network view")},
         "output": {
             "action_result.parameter.network_view": ("string", ["infoblox view"], None, None, None),
-            "action_result.data.*._ref": ("string", [], ["zone_rp/AA1aAa1aaAaa1Aa1aAa:test/default"], None, None),
+            "action_result.data.*._ref": (
+                "string",
+                [],
+                ["zone_rp/AA1aAa1aaAaa1Aa1aAa:test/default"],
+                None,
+                None,
+            ),
             "action_result.data.*.comment": ("string", [], ["Test comment"], "Comment", 7),
             "action_result.data.*.disable": ("boolean", [], [True, False], None, None),
-            "action_result.data.*.fqdn": ("string", ["infoblox rpz"], ["test_fqdn"], "FQDN Of RPZ", 0),
-            "action_result.data.*.network_view": ("string", ["infoblox view"], ["default"], "Network View", 3),
+            "action_result.data.*.fqdn": (
+                "string",
+                ["infoblox rpz"],
+                ["test_fqdn"],
+                "FQDN Of RPZ",
+                0,
+            ),
+            "action_result.data.*.network_view": (
+                "string",
+                ["infoblox view"],
+                ["default"],
+                "Network View",
+                3,
+            ),
             "action_result.data.*.ns_group": ("string", [], ["PRIMARY"], None, None),
             "action_result.data.*.primary_type": ("string", [], ["Grid"], None, None),
             "action_result.data.*.rpz_last_updated_time": ("string", [], None, "Last Updated", 6),
@@ -280,17 +437,43 @@ ACTION_CONTRACTS = {
             "action_result.data.*._ref": (
                 "string",
                 [],
-                ["record:a/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:test_nv_a_record.test_zone/default.dns"],
+                [
+                    "record:a/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:test_nv_a_record.test_zone/default.dns"
+                ],
                 None,
                 None,
             ),
-            "action_result.data.*.discovered_data.first_discovered": ("numeric", [], [1495071666], None, None),
-            "action_result.data.*.discovered_data.last_discovered": ("numeric", [], [1495071666], None, None),
-            "action_result.data.*.discovered_data.mac_address": ("string", ["mac address"], ["0a:10:10:a0:a0:10"], None, None),
+            "action_result.data.*.discovered_data.first_discovered": (
+                "numeric",
+                [],
+                [1495071666],
+                None,
+                None,
+            ),
+            "action_result.data.*.discovered_data.last_discovered": (
+                "numeric",
+                [],
+                [1495071666],
+                None,
+                None,
+            ),
+            "action_result.data.*.discovered_data.mac_address": (
+                "string",
+                ["mac address"],
+                ["0a:10:10:a0:a0:10"],
+                None,
+                None,
+            ),
             "action_result.data.*.discovered_data.os": ("string", [], ["Linux"], None, None),
             "action_result.data.*.ip": ("string", ["ip", "ipv6"], ["10.0.0.5"], "IP", 0),
             "action_result.data.*.name": ("string", ["host name"], ["test"], "Host Name", 1),
-            "action_result.data.*.view": ("string", ["infoblox view"], ["External DNS"], "Network View", 2),
+            "action_result.data.*.view": (
+                "string",
+                ["infoblox view"],
+                ["External DNS"],
+                "Network View",
+                2,
+            ),
             "action_result.data.*.zone": ("string", [], ["example.com"], "DNS Zone", 3),
             "action_result.summary.total_hosts": ("numeric", [], [1122], None, None),
         },
@@ -332,7 +515,9 @@ def test_action_parameters_and_output_schema_match_contract(identifier):
             (arg for arg in get_args(field.annotation) if arg is not type(None)),
             field.annotation,
         )
-        assert {str: "string", int: "numeric", float: "numeric", bool: "boolean"}.get(annotation) == data_type, name
+        assert {str: "string", int: "numeric", float: "numeric", bool: "boolean"}.get(
+            annotation
+        ) == data_type, name
         assert field.is_required() is required, name
         assert field.description == description, name
         if not required or default is not None:
@@ -347,7 +532,9 @@ def test_action_parameters_and_output_schema_match_contract(identifier):
         assert field.get("contains", []) == contains, path
         # Status/message examples are SDK-owned; parameter examples are not
         # configurable in the parameter models. Preserve the other contracts.
-        if path not in {"action_result.status", "action_result.message"} and not path.startswith("action_result.parameter."):
+        if path not in {"action_result.status", "action_result.message"} and not path.startswith(
+            "action_result.parameter."
+        ):
             assert field.get("example_values") == examples, path
         assert field.get("column_name") == column_name, path
         assert field.get("column_order") == column_order, path

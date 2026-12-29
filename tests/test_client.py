@@ -89,7 +89,9 @@ def test_request_preserves_url_auth_tls_and_timeout_contract():
     auth = kwargs.pop("auth")
     assert isinstance(auth, BasicAuth)
     request = next(auth.auth_flow(httpx.Request(method, url)))
-    expected_request = next(httpx.BasicAuth(Asset.username, Asset.password).auth_flow(httpx.Request(method, url)))
+    expected_request = next(
+        httpx.BasicAuth(Asset.username, Asset.password).auth_flow(httpx.Request(method, url))
+    )
     assert request.headers["Authorization"] == expected_request.headers["Authorization"]
     assert kwargs == {
         "params": {"network_view": "default"},
@@ -103,7 +105,9 @@ def test_verify_server_cert_is_optional_and_defaults_to_verification():
     assert not field.is_required()
     assert field.default is True
 
-    config = SoarAsset.model_validate({"url": "https://grid.example", "username": "u", "password": "p"})
+    config = SoarAsset.model_validate(
+        {"url": "https://grid.example", "username": "u", "password": "p"}
+    )
     assert config.verify_server_cert is True
     client = InfobloxClient(config)
     assert client.verify_ssl is True
@@ -140,7 +144,14 @@ def test_request_preserves_repeated_query_keys_in_httpx_url():
 @pytest.mark.parametrize(
     "params",
     [
-        {"view": None, "network_view": None, "empty": "", "enabled": False, "offset": 0, "name": ["default", None, "other"]},
+        {
+            "view": None,
+            "network_view": None,
+            "empty": "",
+            "enabled": False,
+            "offset": 0,
+            "name": ["default", None, "other"],
+        },
         [
             ("view", None),
             ("network_view", None),
@@ -167,14 +178,30 @@ def test_request_omits_null_query_values_without_losing_explicit_values(params):
         client.request("/zone_rp", method="get", params=params)
 
     assert params == original
-    assert queries == [[("empty", ""), ("enabled", "false"), ("offset", "0"), ("name", "default"), ("name", "other")]]
+    assert queries == [
+        [
+            ("empty", ""),
+            ("enabled", "false"),
+            ("offset", "0"),
+            ("name", "default"),
+            ("name", "other"),
+        ]
+    ]
 
 
 @pytest.mark.parametrize(
     ("asset_verify", "override", "expected_verify"),
-    [(False, None, False), (True, None, True), (None, None, True), (False, True, True), (True, False, False)],
+    [
+        (False, None, False),
+        (True, None, True),
+        (None, None, True),
+        (False, True, True),
+        (True, False, False),
+    ],
 )
-def test_tls_verification_is_selected_when_creating_one_client(monkeypatch, asset_verify, override, expected_verify):
+def test_tls_verification_is_selected_when_creating_one_client(
+    monkeypatch, asset_verify, override, expected_verify
+):
     session = FakeSession([FakeResponse(200, {})])
     created_options = []
 
@@ -189,7 +216,9 @@ def test_tls_verification_is_selected_when_creating_one_client(monkeypatch, asse
     client.request("/network", method="get")
     client.close()
 
-    assert created_options == [{"verify": expected_verify, "timeout": None, "follow_redirects": True}]
+    assert created_options == [
+        {"verify": expected_verify, "timeout": None, "follow_redirects": True}
+    ]
     assert client.verify_ssl is expected_verify
     assert len(session.calls) == 1
     assert session.closed
@@ -258,7 +287,9 @@ def test_unknown_http_error_keeps_legacy_fallback():
 
 
 def test_list_rpz_404_is_returned_as_action_specific_data():
-    client = InfobloxClient(Asset(), session=FakeSession([FakeResponse(404, {"text": "missing view"})]))
+    client = InfobloxClient(
+        Asset(), session=FakeSession([FakeResponse(404, {"text": "missing view"})])
+    )
 
     assert client.paged_request("/zone_rp", allow_not_found=True) == {
         "resource_not_found": True,
@@ -269,7 +300,9 @@ def test_list_rpz_404_is_returned_as_action_specific_data():
 def test_non_json_response_preserves_parse_error_behavior():
     client = InfobloxClient(
         Asset(),
-        session=FakeSession([FakeResponse(200, {"ignored": True}, headers={"Content-Type": "text/plain"})]),
+        session=FakeSession(
+            [FakeResponse(200, {"ignored": True}, headers={"Content-Type": "text/plain"})]
+        ),
     )
 
     response = client.wapi_request("/network", method="get")

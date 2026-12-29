@@ -40,11 +40,19 @@ def test_connectivity(soar: SOARClient, asset: Asset) -> None:
     client = InfobloxClient(asset)
     try:
         try:
-            client.wapi_request(INFOBLOX_TEST_ENDPOINT, method="get", timeout=DEFAULT_REQUEST_TIMEOUT)
+            client.wapi_request(
+                INFOBLOX_TEST_ENDPOINT, method="get", timeout=DEFAULT_REQUEST_TIMEOUT
+            )
         except InfobloxApiError:
-            outcome = {INFOBLOX_JSON_SUCCESS: False, INFOBLOX_JSON_MESSAGE: INFOBLOX_TEST_CONN_FAILED}
+            outcome = {
+                INFOBLOX_JSON_SUCCESS: False,
+                INFOBLOX_JSON_MESSAGE: INFOBLOX_TEST_CONN_FAILED,
+            }
         else:
-            outcome = {INFOBLOX_JSON_SUCCESS: True, INFOBLOX_JSON_MESSAGE: INFOBLOX_TEST_CONN_SUCCESS}
+            outcome = {
+                INFOBLOX_JSON_SUCCESS: True,
+                INFOBLOX_JSON_MESSAGE: INFOBLOX_TEST_CONN_SUCCESS,
+            }
     except Exception as error:
         logger.exception("Unexpected Infoblox connectivity failure")
         outcome = {

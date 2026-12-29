@@ -62,7 +62,9 @@ def _validate_wapi_path(path: str) -> None:
             break
         decoded_path = fully_decoded_path
 
-    if "\\" in decoded_path or any(ord(character) < 0x20 or ord(character) == 0x7F for character in decoded_path):
+    if "\\" in decoded_path or any(
+        ord(character) < 0x20 or ord(character) == 0x7F for character in decoded_path
+    ):
         raise ActionFailure("endpoint path contains an invalid character")
 
     # Some HTTP servers treat semicolon suffixes as path parameters before
@@ -94,11 +96,15 @@ def make_request(params: InfobloxMakeRequestParams, asset: Asset) -> MakeRequest
     headers = _parse_json_object(params.headers, "headers")
     if params.query_parameters and params.query_parameters.lstrip().startswith("{"):
         query_parameters = parse_qsl(parsed_endpoint.query, keep_blank_values=True)
-        query_parameters.extend(_parse_json_object(params.query_parameters, "query_parameters").items())
+        query_parameters.extend(
+            _parse_json_object(params.query_parameters, "query_parameters").items()
+        )
     else:
         query_text = params.query_parameters or ""
         if parsed_endpoint.query:
-            query_text = "&".join(part for part in (parsed_endpoint.query, query_text.lstrip("?")) if part)
+            query_text = "&".join(
+                part for part in (parsed_endpoint.query, query_text.lstrip("?")) if part
+            )
         query_parameters = parse_qsl(query_text.lstrip("?"), keep_blank_values=True)
 
     verify_ssl = params.verify_ssl if "verify_ssl" in params.model_fields_set else None

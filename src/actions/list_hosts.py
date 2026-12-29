@@ -40,13 +40,19 @@ from .common import action_result, failed_outcome, run_action
 class DiscoveredDataOutput(ActionOutput):
     first_discovered: float | None = OutputField(example_values=[1495071666])
     last_discovered: float | None = OutputField(example_values=[1495071666])
-    mac_address: str | None = OutputField(cef_types=["mac address"], example_values=["0a:10:10:a0:a0:10"])
+    mac_address: str | None = OutputField(
+        cef_types=["mac address"], example_values=["0a:10:10:a0:a0:10"]
+    )
     os: str | None = OutputField(example_values=["Linux"])
 
 
 class ListHostsOutput(ActionOutput):
-    ip: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["10.0.0.5"], column_name="IP")
-    name: str | None = OutputField(cef_types=["host name"], example_values=["test"], column_name="Host Name")
+    ip: str | None = OutputField(
+        cef_types=["ip", "ipv6"], example_values=["10.0.0.5"], column_name="IP"
+    )
+    name: str | None = OutputField(
+        cef_types=["host name"], example_values=["test"], column_name="Host Name"
+    )
     view: str | None = OutputField(
         cef_types=["infoblox view"],
         example_values=["External DNS"],
@@ -55,7 +61,9 @@ class ListHostsOutput(ActionOutput):
     zone: str | None = OutputField(example_values=["example.com"], column_name="DNS Zone")
     ref: str | None = OutputField(
         alias="_ref",
-        example_values=["record:a/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:test_nv_a_record.test_zone/default.dns"],
+        example_values=[
+            "record:a/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:test_nv_a_record.test_zone/default.dns"
+        ],
     )
     discovered_data: DiscoveredDataOutput | None = None
 
@@ -80,7 +88,9 @@ def _list_hosts_handler(client: InfobloxClient, _params: Params) -> dict[str, An
             host[INFOBLOX_JSON_IP] = host.pop(INFOBLOX_JSON_A_IP)
             zone_suffix = f".{host[INFOBLOX_PARAM_ZONE]}"
             if host[INFOBLOX_JSON_RECORD_NAME].endswith(zone_suffix):
-                host[INFOBLOX_JSON_RECORD_NAME] = host[INFOBLOX_JSON_RECORD_NAME][: -len(zone_suffix)]
+                host[INFOBLOX_JSON_RECORD_NAME] = host[INFOBLOX_JSON_RECORD_NAME][
+                    : -len(zone_suffix)
+                ]
             rows.append(host)
 
         ipv6 = client.paged_request(
@@ -92,7 +102,9 @@ def _list_hosts_handler(client: InfobloxClient, _params: Params) -> dict[str, An
             host[INFOBLOX_JSON_IP] = host.pop(INFOBLOX_JSON_AAAA_IP)
             zone_suffix = f".{host[INFOBLOX_PARAM_ZONE]}"
             if host[INFOBLOX_JSON_RECORD_NAME].endswith(zone_suffix):
-                host[INFOBLOX_JSON_RECORD_NAME] = host[INFOBLOX_JSON_RECORD_NAME][: -len(zone_suffix)]
+                host[INFOBLOX_JSON_RECORD_NAME] = host[INFOBLOX_JSON_RECORD_NAME][
+                    : -len(zone_suffix)
+                ]
             rows.append(host)
     except Exception as error:
         return failed_outcome(error, data=rows)

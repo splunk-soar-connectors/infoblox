@@ -18,6 +18,8 @@ from soar_sdk.asset import AssetField, BaseAsset
 
 class Asset(BaseAsset):
     url: str = AssetField(description="URL (e.g. https://10.10.10.10)")
-    verify_server_cert: bool = AssetField(description="Verify server certificate", required=False, default=True)
+    verify_server_cert: bool = AssetField(
+        description="Verify server certificate", required=False, default=True
+    )
     username: str = AssetField(description="Username")
     password: str = AssetField(description="Password", sensitive=True)

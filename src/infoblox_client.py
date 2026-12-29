@@ -89,7 +89,9 @@ class InfobloxClient:
             verify_ssl = asset.verify_server_cert
         self.verify_ssl = True if verify_ssl is None else verify_ssl
         # Requests has no default timeout and follows redirects for each request.
-        self.session = session or httpx.Client(verify=self.verify_ssl, timeout=None, follow_redirects=True)
+        self.session = session or httpx.Client(
+            verify=self.verify_ssl, timeout=None, follow_redirects=True
+        )
 
     def request(
         self,
@@ -107,7 +109,9 @@ class InfobloxClient:
 
         if isinstance(params, dict):
             params = {
-                key: [item for item in value if item is not None] if isinstance(value, list | tuple) else value
+                key: [item for item in value if item is not None]
+                if isinstance(value, list | tuple)
+                else value
                 for key, value in params.items()
                 if value is not None
             }
@@ -138,11 +142,15 @@ class InfobloxClient:
     ) -> Any:
         """Return the parsed WAPI payload, preserving the connector's error behavior."""
         try:
-            response = self.request(endpoint, method=method, params=params, data=data, timeout=timeout)
+            response = self.request(
+                endpoint, method=method, params=params, data=data, timeout=timeout
+            )
         except InfobloxApiError:
             raise
         except Exception as error:
-            raise InfobloxApiError(f"{INFOBLOX_ERROR_SERVER_CONNECTION}. {exception_message(error)}") from error
+            raise InfobloxApiError(
+                f"{INFOBLOX_ERROR_SERVER_CONNECTION}. {exception_message(error)}"
+            ) from error
 
         if allow_not_found and response.status_code == 404:
             try:
@@ -162,7 +170,9 @@ class InfobloxClient:
                     message = response_json.get(INFOBLOX_JSON_TEXT, message)
             except Exception:
                 pass
-            raise InfobloxApiError(INFOBLOX_ERROR_FROM_SERVER.format(status=response.status_code, detail=message))
+            raise InfobloxApiError(
+                INFOBLOX_ERROR_FROM_SERVER.format(status=response.status_code, detail=message)
+            )
 
         try:
             content_type = response.headers[INFOBLOX_JSON_CONTENT_TYPE]
@@ -174,7 +184,11 @@ class InfobloxClient:
         if response.status_code in (200, 201):
             return response_data
 
-        raise InfobloxApiError(INFOBLOX_ERROR_FROM_SERVER.format(status=response.status_code, detail=INFOBLOX_REST_RESP_OTHER_ERROR_MESSAGE))
+        raise InfobloxApiError(
+            INFOBLOX_ERROR_FROM_SERVER.format(
+                status=response.status_code, detail=INFOBLOX_REST_RESP_OTHER_ERROR_MESSAGE
+            )
+        )
 
     def paged_request(
         self,
@@ -216,7 +230,9 @@ class InfobloxClient:
         while page_params.get(INFOBLOX_JSON_PAGE_ID) is not None:
             page_id = page_params[INFOBLOX_JSON_PAGE_ID]
             if page_count >= INFOBLOX_MAX_PAGE_COUNT:
-                raise InfobloxApiError(INFOBLOX_PAGINATION_MAX_ERROR_FORMAT.format(max_pages=INFOBLOX_MAX_PAGE_COUNT))
+                raise InfobloxApiError(
+                    INFOBLOX_PAGINATION_MAX_ERROR_FORMAT.format(max_pages=INFOBLOX_MAX_PAGE_COUNT)
+                )
             if page_id in seen_page_ids:
                 raise InfobloxApiError(INFOBLOX_PAGINATION_REPEAT_ERROR)
             seen_page_ids.add(page_id)

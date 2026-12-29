@@ -49,7 +49,9 @@ class GetNetworkInfoParams(Params):
 class GetNetworkInfoOutput(ActionOutput):
     ref: str | None = OutputField(
         alias="_ref",
-        example_values=["range/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.1/10.254.254.254/Internal%20Networks"],
+        example_values=[
+            "range/AA1aAa1aaAaa1Aa1aAaAA1aAa1aaAaa1Aa1aAa:10.0.0.1/10.254.254.254/Internal%20Networks"
+        ],
     )
     network: str | None = OutputField(
         cef_types=["ip", "ipv6", "cidr"],
@@ -61,14 +63,18 @@ class GetNetworkInfoOutput(ActionOutput):
         example_values=["Internal Networks"],
         column_name="Network View",
     )
-    comment: str | None = OutputField(example_values=["Example of a comment"], column_name="Comment")
+    comment: str | None = OutputField(
+        example_values=["Example of a comment"], column_name="Comment"
+    )
 
 
 class GetNetworkInfoSummary(ActionOutput):
     number_of_matching_networks: int | None = OutputField(example_values=[1])
 
 
-def _get_network_info_handler(client: InfobloxClient, params: GetNetworkInfoParams) -> dict[str, Any]:
+def _get_network_info_handler(
+    client: InfobloxClient, params: GetNetworkInfoParams
+) -> dict[str, Any]:
     search_ip: str | None = None
     query: dict[str, Any] = {}
     # Keep the legacy defensive check before using an IP as a search filter.

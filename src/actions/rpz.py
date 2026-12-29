@@ -56,8 +56,12 @@ from ..infoblox_client import InfobloxApiError, InfobloxClient, exception_messag
 logger = getLogger()
 
 
-def _validate_rpz(client: InfobloxClient, rp_zone: str, network_view: str | None) -> list[dict[str, Any]]:
-    rows = client.rpz_details({INFOBLOX_PARAM_FQDN: rp_zone, INFOBLOX_PARAM_VIEW: network_view}, allow_not_found=False)
+def _validate_rpz(
+    client: InfobloxClient, rp_zone: str, network_view: str | None
+) -> list[dict[str, Any]]:
+    rows = client.rpz_details(
+        {INFOBLOX_PARAM_FQDN: rp_zone, INFOBLOX_PARAM_VIEW: network_view}, allow_not_found=False
+    )
     if not rows:
         raise InfobloxApiError(INFOBLOX_RP_ZONE_NOT_EXISTS.format(fqdn_name=rp_zone))
     policy = rows[0][INFOBLOX_RPZ_POLICY]
@@ -96,7 +100,11 @@ def ip_rule_action(
     logger.progress(INFOBLOX_VALIDATE_MESSAGE)
     _validate_rpz(client, rp_zone, view)
     client.use_session_cookie()
-    query = {INFOBLOX_JSON_RECORD_NAME: rule_name, INFOBLOX_PARAM_ZONE: rp_zone, INFOBLOX_PARAM_VIEW: view}
+    query = {
+        INFOBLOX_JSON_RECORD_NAME: rule_name,
+        INFOBLOX_PARAM_ZONE: rp_zone,
+        INFOBLOX_PARAM_VIEW: view,
+    }
     response = client.wapi_request(endpoint, params=query, method="get")
     existing = response or []
 
@@ -108,7 +116,12 @@ def ip_rule_action(
                     "message": INFOBLOX_IP_EXISTS_NOT_IN_BLOCKED_STATE,
                 }
             return {"success": True, "message": INFOBLOX_IP_ALREADY_BLOCKED}
-        payload = {INFOBLOX_JSON_RECORD_NAME: rule_name, INFOBLOX_JSON_RP_ZONE: rp_zone, INFOBLOX_PARAM_CANONICAL: "", INFOBLOX_PARAM_VIEW: view}
+        payload = {
+            INFOBLOX_JSON_RECORD_NAME: rule_name,
+            INFOBLOX_JSON_RP_ZONE: rp_zone,
+            INFOBLOX_PARAM_CANONICAL: "",
+            INFOBLOX_PARAM_VIEW: view,
+        }
         if comment:
             payload[INFOBLOX_JSON_COMMENT] = comment
         # Preserve the legacy request shape: this POST sends its values as query parameters.
@@ -157,7 +170,11 @@ def domain_rule_action(
         logger.progress(INFOBLOX_VALIDATE_MESSAGE)
     _validate_rpz(client, rp_zone, view)
     client.use_session_cookie()
-    query = {INFOBLOX_JSON_RECORD_NAME: rule_name, INFOBLOX_PARAM_ZONE: rp_zone, INFOBLOX_PARAM_VIEW: view}
+    query = {
+        INFOBLOX_JSON_RECORD_NAME: rule_name,
+        INFOBLOX_PARAM_ZONE: rp_zone,
+        INFOBLOX_PARAM_VIEW: view,
+    }
     response = client.wapi_request(endpoint, params=query, method="get")
     existing = response or []
 
@@ -169,7 +186,12 @@ def domain_rule_action(
                     "message": INFOBLOX_DOMAIN_EXISTS_NOT_IN_BLOCKED_STATE,
                 }
             return {"success": True, "message": INFOBLOX_DOMAIN_ALREADY_BLOCKED}
-        payload = {INFOBLOX_JSON_RECORD_NAME: rule_name, INFOBLOX_JSON_RP_ZONE: rp_zone, INFOBLOX_PARAM_CANONICAL: "", INFOBLOX_PARAM_VIEW: view}
+        payload = {
+            INFOBLOX_JSON_RECORD_NAME: rule_name,
+            INFOBLOX_JSON_RP_ZONE: rp_zone,
+            INFOBLOX_PARAM_CANONICAL: "",
+            INFOBLOX_PARAM_VIEW: view,
+        }
         if comment:
             payload[INFOBLOX_JSON_COMMENT] = comment
         created = client.wapi_request(endpoint, data=payload)

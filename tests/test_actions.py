@@ -141,7 +141,9 @@ def test_get_network_info_keeps_optional_network_view_filter():
     assert GetNetworkInfoParams(network_view=None).network_view is None
 
 
-@pytest.mark.parametrize("case", ["lease", "static_host", "network", "hosts_ipv4", "hosts_ipv6", "rpz"])
+@pytest.mark.parametrize(
+    "case", ["lease", "static_host", "network", "hosts_ipv4", "hosts_ipv6", "rpz"]
+)
 def test_later_row_error_preserves_completed_rows_and_summary(monkeypatch, case):
     client = FakeClient(None)
     expected_summary = {}
@@ -149,19 +151,45 @@ def test_later_row_error_preserves_completed_rows_and_summary(monkeypatch, case)
         action_id = "get_system_info"
         params = GetSystemInfoParams(ip_hostname="192.0.2.1", network_view="other")
         good = make_lease()
-        client.wapi_request = lambda endpoint, **kwargs: [deepcopy(good), make_lease(ends="bad timestamp")]
+        client.wapi_request = lambda endpoint, **kwargs: [
+            deepcopy(good),
+            make_lease(ends="bad timestamp"),
+        ]
         expected_row = {
             **good,
-            **{key: time.strftime(INFOBLOX_JSON_DATE_FORMAT, time.localtime(good[key])) for key in ("cltt", "starts", "ends")},
+            **{
+                key: time.strftime(INFOBLOX_JSON_DATE_FORMAT, time.localtime(good[key]))
+                for key in ("cltt", "starts", "ends")
+            },
         }
-        expected_summary = {"mac_address": good["hardware"], "binding_state": "ACTIVE", "never_ends": False, "is_static_ip": False}
+        expected_summary = {
+            "mac_address": good["hardware"],
+            "binding_state": "ACTIVE",
+            "never_ends": False,
+            "is_static_ip": False,
+        }
         expected_data = [expected_row]
     elif case == "static_host":
         action_id = "get_system_info"
         params = GetSystemInfoParams(ip_hostname="static")
-        good = {"name": "static.example", "zone": "example", "ipv4addr": "192.0.2.1", "discovered_data": {"os": "Linux"}}
-        client.wapi_request = lambda endpoint, **kwargs: [] if endpoint == "/lease" else [good, {**good, "discovered_data": None}]
-        expected_data = [{"client_hostname": "static", "hardware": None, "os": "Linux", "address": "192.0.2.1", "protocol": "IPV4"}]
+        good = {
+            "name": "static.example",
+            "zone": "example",
+            "ipv4addr": "192.0.2.1",
+            "discovered_data": {"os": "Linux"},
+        }
+        client.wapi_request = lambda endpoint, **kwargs: (
+            [] if endpoint == "/lease" else [good, {**good, "discovered_data": None}]
+        )
+        expected_data = [
+            {
+                "client_hostname": "static",
+                "hardware": None,
+                "os": "Linux",
+                "address": "192.0.2.1",
+                "protocol": "IPV4",
+            }
+        ]
         expected_summary = {"mac_address": None, "is_static_ip": True}
     elif case == "network":
         action_id = "get_network_info"
@@ -192,13 +220,23 @@ def test_later_row_error_preserves_completed_rows_and_summary(monkeypatch, case)
             {"fqdn": "good.example", "rpz_last_updated_time": timestamp},
             {"fqdn": "bad.example", "rpz_last_updated_time": "bad timestamp"},
         ]
-        expected_data = [{"fqdn": "good.example", "rpz_last_updated_time": time.strftime(INFOBLOX_JSON_DATE_FORMAT, time.localtime(timestamp))}]
+        expected_data = [
+            {
+                "fqdn": "good.example",
+                "rpz_last_updated_time": time.strftime(
+                    INFOBLOX_JSON_DATE_FORMAT, time.localtime(timestamp)
+                ),
+            }
+        ]
         expected_summary = {"total_response_policy_zones": 2}
 
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
     soar = FakeSoar()
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action(action_id)(params, soar=soar, asset=make_asset()) is False
+    assert (
+        sdk.app.actions_manager.get_action(action_id)(params, soar=soar, asset=make_asset())
+        is False
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_data() == expected_data
     assert result.get_summary() == expected_summary
@@ -214,7 +252,9 @@ def test_later_row_error_preserves_completed_rows_and_summary(monkeypatch, case)
         ("2001:db8::1", "ipv6addr", "2001:db8::99", "/record:aaaa"),
     ],
 )
-def test_lease_enrichment_accepts_single_address_family_records(monkeypatch, address, address_key, other_address, endpoint):
+def test_lease_enrichment_accepts_single_address_family_records(
+    monkeypatch, address, address_key, other_address, endpoint
+):
     client = FakeClient(None)
 
     def request(path, **kwargs):
@@ -230,7 +270,9 @@ def test_lease_enrichment_accepts_single_address_family_records(monkeypatch, add
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
     before = len(sdk.app.actions_manager.get_results())
     assert (
-        sdk.app.actions_manager.get_action("get_system_info")(GetSystemInfoParams(ip_hostname=address), soar=FakeSoar(), asset=make_asset())
+        sdk.app.actions_manager.get_action("get_system_info")(
+            GetSystemInfoParams(ip_hostname=address), soar=FakeSoar(), asset=make_asset()
+        )
         is True
     )
     result = sdk.app.actions_manager.get_results()[before]
@@ -263,15 +305,21 @@ def test_logout_failure_does_not_rewrite_business_result(monkeypatch, business_f
     soar = FakeSoar()
     before = len(sdk.app.actions_manager.get_results())
     assert (
-        sdk.app.actions_manager.get_action("block_ip")(BlockIpParams(ip="192.0.2.1", rp_zone="block.example"), soar=soar, asset=make_asset())
+        sdk.app.actions_manager.get_action("block_ip")(
+            BlockIpParams(ip="192.0.2.1", rp_zone="block.example"), soar=soar, asset=make_asset()
+        )
         is not business_failure
     )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_status() is not business_failure
-    assert result.get_message() == ("Business request failed" if business_failure else "IP/CIDR blocked successfully")
+    assert result.get_message() == (
+        "Business request failed" if business_failure else "IP/CIDR blocked successfully"
+    )
     assert result.get_data() == ([] if business_failure else [{"reference_link": "created-ref"}])
     assert soar.get_message() == result.get_message()
-    assert client.requests == ([("cookie",), "get"] if business_failure else [("cookie",), "get", "post"])
+    assert client.requests == (
+        [("cookie",), "get"] if business_failure else [("cookie",), "get", "post"]
+    )
     assert logged_errors[0][0] == "Infoblox logout failed: %s"
     assert str(logged_errors[0][1]) == "Logout failed"
     assert client.logout_called and client.closed
@@ -285,7 +333,9 @@ def test_registered_network_view_action_executes_and_normalizes_output(monkeypat
         "is_default": False,
         "custom_object": {"count": 3, "active": True, "empty": None},
     }
-    client.paged_request = lambda endpoint, **kwargs: client.requests.append(("paged", endpoint, kwargs)) or [row]
+    client.paged_request = lambda endpoint, **kwargs: (
+        client.requests.append(("paged", endpoint, kwargs)) or [row]
+    )
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
     soar = FakeSoar()
     action = sdk.app.actions_manager.get_action("list_network_view")
@@ -296,7 +346,9 @@ def test_registered_network_view_action_executes_and_normalizes_output(monkeypat
 
     assert isinstance(result, ActionResult)
     assert result.get_status() is True
-    assert result.get_data() == [{"_ref": "networkview/one", "name": "default", "is_default": False, "comment": None}]
+    assert result.get_data() == [
+        {"_ref": "networkview/one", "name": "default", "is_default": False, "comment": None}
+    ]
     assert result.get_summary() == {"total_network_view": 1}
     assert soar.message == ""
     assert soar.summary.total_network_view == 1
@@ -314,7 +366,9 @@ def test_registered_network_view_action_executes_and_normalizes_output(monkeypat
         ("unblock_domain", UnblockDomainParams, {"domain": "host.example"}),
     ],
 )
-def test_mutations_return_typed_outputs_and_preserve_empty_noops(monkeypatch, action_id, params_class, value, is_noop):
+def test_mutations_return_typed_outputs_and_preserve_empty_noops(
+    monkeypatch, action_id, params_class, value, is_noop
+):
     client = FakeClient(None)
     client.rpz_details = lambda *args, **kwargs: [{"rpz_policy": "GIVEN"}]
     is_block = action_id.startswith("block_")
@@ -340,7 +394,10 @@ def test_mutations_return_typed_outputs_and_preserve_empty_noops(monkeypatch, ac
 
     before = len(sdk.app.actions_manager.get_results())
     expected_message = soar.get_message()
-    assert sdk.app.actions_manager.get_action(action_id)(params, soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action(action_id)(params, soar=FakeSoar(), asset=make_asset())
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_data() == expected_data
     assert result.get_message() == expected_message
@@ -352,7 +409,12 @@ def test_mutations_return_typed_outputs_and_preserve_empty_noops(monkeypatch, ac
 @pytest.mark.parametrize("include_null", [False, True])
 def test_network_views_return_typed_outputs_with_sdk_normalization(monkeypatch, include_null):
     client = FakeClient(None)
-    row = {"_ref": "networkview/one", "name": "default", "is_default": False, "nested": {"count": 3, "empty": None}}
+    row = {
+        "_ref": "networkview/one",
+        "name": "default",
+        "is_default": False,
+        "nested": {"count": 3, "empty": None},
+    }
     if include_null:
         row["comment"] = None
     expected = {"_ref": "networkview/one", "name": "default", "is_default": False, "comment": None}
@@ -370,7 +432,12 @@ def test_network_views_return_typed_outputs_with_sdk_normalization(monkeypatch, 
     assert client.logout_called and client.closed
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_network_view")(ListNetworkViewParams(), soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("list_network_view")(
+            ListNetworkViewParams(), soar=FakeSoar(), asset=make_asset()
+        )
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_data() == [expected]
     assert result.get_summary() == {"total_network_view": 1}
@@ -379,12 +446,19 @@ def test_network_views_return_typed_outputs_with_sdk_normalization(monkeypatch, 
 @pytest.mark.parametrize(
     ("module_name", "output_class", "data", "field_name"),
     [
-        ("block_domain", "BlockDomainOutput", {"reference_link": {"_ref": "created"}}, "reference_link"),
+        (
+            "block_domain",
+            "BlockDomainOutput",
+            {"reference_link": {"_ref": "created"}},
+            "reference_link",
+        ),
         ("list_network_view", "ListNetworkViewOutput", {"name": {"value": "default"}}, "name"),
         ("list_network_view", "ListNetworkViewOutput", {"is_default": "not-a-bool"}, "is_default"),
     ],
 )
-def test_typed_outputs_reject_values_outside_documented_field_types(module_name, output_class, data, field_name):
+def test_typed_outputs_reject_values_outside_documented_field_types(
+    module_name, output_class, data, field_name
+):
     output_type = getattr(importlib.import_module(f"src.actions.{module_name}"), output_class)
     with pytest.raises(ValidationError) as error:
         output_type(**data)
@@ -412,7 +486,10 @@ def test_typed_action_failures_preserve_message_and_parameters(monkeypatch, acti
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
     before = len(sdk.app.actions_manager.get_results())
     soar = FakeSoar()
-    assert sdk.app.actions_manager.get_action(action_id)(params, soar=soar, asset=make_asset()) is False
+    assert (
+        sdk.app.actions_manager.get_action(action_id)(params, soar=soar, asset=make_asset())
+        is False
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_status() is False
     assert result.get_data() == []
@@ -429,7 +506,12 @@ def test_list_network_view_empty_response_matches_legacy_error(monkeypatch):
     soar = FakeSoar()
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_network_view")(ListNetworkViewParams(), soar=soar, asset=make_asset()) is False
+    assert (
+        sdk.app.actions_manager.get_action("list_network_view")(
+            ListNetworkViewParams(), soar=soar, asset=make_asset()
+        )
+        is False
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     assert result.get_status() is False
@@ -453,11 +535,18 @@ def test_get_network_info_filters_host_address_without_losing_structures(monkeyp
     params = GetNetworkInfoParams(ip="10.1.2.3", network_view="default")
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("get_network_info")(params, soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("get_network_info")(
+            params, soar=soar, asset=make_asset()
+        )
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     assert result.get_status() is True
-    assert result.get_data() == [{"network": "10.0.0.0/8", "network_view": "default", "leases": [1, 2]}]
+    assert result.get_data() == [
+        {"network": "10.0.0.0/8", "network_view": "default", "leases": [1, 2]}
+    ]
     assert result.get_summary() == {"number_of_matching_networks": 1}
     assert client.requests == [
         (
@@ -471,7 +560,12 @@ def test_get_network_info_filters_host_address_without_losing_structures(monkeyp
     client.paged_request = lambda endpoint, **kwargs: []
     empty_soar = FakeSoar()
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("get_network_info")(GetNetworkInfoParams(), soar=empty_soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("get_network_info")(
+            GetNetworkInfoParams(), soar=empty_soar, asset=make_asset()
+        )
+        is True
+    )
     empty = sdk.app.actions_manager.get_results()[before]
     assert empty.get_data() == []
     assert empty.get_summary() == {"number_of_matching_networks": 0}
@@ -496,7 +590,9 @@ def test_get_network_info_filters_host_address_without_losing_structures(monkeyp
             {"params": {"network": "10.0.0.0/8", "network_view": "Internal"}, "method": "get"},
         )
     ]
-    assert sdk.app.actions_manager.get_results()[before].get_summary() == {"number_of_matching_networks": 0}
+    assert sdk.app.actions_manager.get_results()[before].get_summary() == {
+        "number_of_matching_networks": 0
+    }
 
 
 @pytest.mark.parametrize(
@@ -507,7 +603,9 @@ def test_get_network_info_filters_host_address_without_losing_structures(monkeyp
         (BlockIpParams, {"rp_zone": "block.example"}, block_ip),
     ],
 )
-def test_ip_parameters_fail_before_client_creation(monkeypatch, params_class, required_values, action):
+def test_ip_parameters_fail_before_client_creation(
+    monkeypatch, params_class, required_values, action
+):
     for value in ("10.0.0.5", "2001:db8:abcd:12::", "1.1.1.0/28"):
         params_class.model_validate({**required_values, "ip": value})
 
@@ -520,7 +618,12 @@ def test_ip_parameters_fail_before_client_creation(monkeypatch, params_class, re
         )
         soar = FakeSoar()
         before = len(sdk.app.actions_manager.get_results())
-        assert sdk.app.actions_manager.get_action(action.__name__)(params, soar=soar, asset=make_asset()) is False
+        assert (
+            sdk.app.actions_manager.get_action(action.__name__)(
+                params, soar=soar, asset=make_asset()
+            )
+            is False
+        )
         result = sdk.app.actions_manager.get_results()[before]
         assert not result.get_status()
         assert result.get_message() == "parameter 'ip' validation failed"
@@ -558,7 +661,10 @@ def test_get_system_info_preserves_types_and_has_no_time_filter(monkeypatch):
     params = GetSystemInfoParams(ip_hostname="10.0.0.5")
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("get_system_info")(params, soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("get_system_info")(params, soar=soar, asset=make_asset())
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     data = result.get_data()[0]
@@ -601,7 +707,9 @@ def test_get_system_info_preserves_types_and_has_no_time_filter(monkeypatch):
     ],
     ids=["a_record", "aaaa_only_hostname"],
 )
-def test_get_system_info_static_host_and_empty_result_messages(monkeypatch, record_endpoint, address_key, address, protocol):
+def test_get_system_info_static_host_and_empty_result_messages(
+    monkeypatch, record_endpoint, address_key, address, protocol
+):
     class StaticClient(FakeClient):
         def wapi_request(self, endpoint, **kwargs):
             self.requests.append(("request", endpoint, kwargs))
@@ -627,7 +735,10 @@ def test_get_system_info_static_host_and_empty_result_messages(monkeypatch, reco
     params = GetSystemInfoParams(ip_hostname="static")
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("get_system_info")(params, soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("get_system_info")(params, soar=soar, asset=make_asset())
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_data() == [
         {
@@ -659,7 +770,12 @@ def test_get_system_info_static_host_and_empty_result_messages(monkeypatch, reco
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: empty_client)
     empty_soar = FakeSoar()
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("get_system_info")(params, soar=empty_soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("get_system_info")(
+            params, soar=empty_soar, asset=make_asset()
+        )
+        is True
+    )
     empty_result = sdk.app.actions_manager.get_results()[before]
     assert empty_result.get_data() == []
     assert empty_result.get_message() == INFOBLOX_HOST_INFO_UNAVAILABLE
@@ -726,7 +842,9 @@ def test_rpz_actions_preserve_explicitly_empty_network_view(monkeypatch):
     for action_id, params in cases:
         client = FakeClient(None)
         rpz_filters = []
-        client.rpz_details = lambda filters, **kwargs: rpz_filters.append(filters) or [{"rpz_policy": "GIVEN"}]
+        client.rpz_details = lambda filters, **kwargs: (
+            rpz_filters.append(filters) or [{"rpz_policy": "GIVEN"}]
+        )
         request_calls = []
 
         def request(endpoint, **kwargs):
@@ -737,7 +855,12 @@ def test_rpz_actions_preserve_explicitly_empty_network_view(monkeypatch):
         monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
 
         before = len(sdk.app.actions_manager.get_results())
-        assert sdk.app.actions_manager.get_action(action_id)(params, soar=FakeSoar(), asset=make_asset()) is True
+        assert (
+            sdk.app.actions_manager.get_action(action_id)(
+                params, soar=FakeSoar(), asset=make_asset()
+            )
+            is True
+        )
         result = sdk.app.actions_manager.get_results()[before]
 
         assert result.get_status() is True
@@ -775,11 +898,18 @@ def test_block_domain_preserves_form_payload_and_reference_string(monkeypatch, s
     )
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("block_domain")(params, soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("block_domain")(params, soar=soar, asset=make_asset())
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_message() == "Domain blocked successfully"
-    assert result.get_data() == [{"reference_link": "record:rpz:cname/created:xn--mnich-kva.example.block.example/default"}]
-    assert rpz_calls == [(({"fqdn": "block.example", "view": "default"},), {"allow_not_found": False})]
+    assert result.get_data() == [
+        {"reference_link": "record:rpz:cname/created:xn--mnich-kva.example.block.example/default"}
+    ]
+    assert rpz_calls == [
+        (({"fqdn": "block.example", "view": "default"},), {"allow_not_found": False})
+    ]
     assert calls == [
         (
             "/record:rpz:cname",
@@ -810,7 +940,9 @@ def test_block_domain_preserves_form_payload_and_reference_string(monkeypatch, s
 def test_unblock_ip_already_unblocked_message_and_api_error_message(monkeypatch):
     client = FakeClient(None)
     rpz_calls = []
-    client.rpz_details = lambda *args, **kwargs: rpz_calls.append((args, kwargs)) or [{"rpz_policy": "GIVEN"}]
+    client.rpz_details = lambda *args, **kwargs: (
+        rpz_calls.append((args, kwargs)) or [{"rpz_policy": "GIVEN"}]
+    )
     requests = []
     client.wapi_request = lambda *args, **kwargs: requests.append((args, kwargs)) or []
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
@@ -818,16 +950,25 @@ def test_unblock_ip_already_unblocked_message_and_api_error_message(monkeypatch)
     params = UnblockIpParams(ip="10.0.0.5", rp_zone="block.example")
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("unblock_ip")(params, soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("unblock_ip")(params, soar=soar, asset=make_asset())
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_message() == "IP/CIDR already unblocked"
     assert result.get_data() == []
-    assert rpz_calls == [(({"fqdn": "block.example", "view": "default"},), {"allow_not_found": False})]
+    assert rpz_calls == [
+        (({"fqdn": "block.example", "view": "default"},), {"allow_not_found": False})
+    ]
     assert requests == [
         (
             ("/record:rpz:cname:ipaddress",),
             {
-                "params": {"name": "10.0.0.5.block.example", "zone": "block.example", "view": "default"},
+                "params": {
+                    "name": "10.0.0.5.block.example",
+                    "zone": "block.example",
+                    "view": "default",
+                },
                 "method": "get",
             },
         )
@@ -839,14 +980,21 @@ def test_unblock_ip_already_unblocked_message_and_api_error_message(monkeypatch)
 
     client.paged_request = failed_request
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_network_view")(ListNetworkViewParams(), soar=FakeSoar(), asset=make_asset()) is False
+    assert (
+        sdk.app.actions_manager.get_action("list_network_view")(
+            ListNetworkViewParams(), soar=FakeSoar(), asset=make_asset()
+        )
+        is False
+    )
     failed = sdk.app.actions_manager.get_results()[before]
     assert failed.get_message() == "API failed\nStatus code: 503\nDetail: unavailable"
 
 
 def test_sdk_test_connectivity_hook_invokes_the_asset_check(monkeypatch):
     client = FakeClient(None)
-    client.wapi_request = lambda endpoint, **kwargs: client.requests.append(("request", endpoint, kwargs)) or {}
+    client.wapi_request = lambda endpoint, **kwargs: (
+        client.requests.append(("request", endpoint, kwargs)) or {}
+    )
     monkeypatch.setattr(sdk, "InfobloxClient", lambda asset: client)
     monkeypatch.setattr(
         sdk.app,
@@ -862,7 +1010,9 @@ def test_sdk_test_connectivity_hook_invokes_the_asset_check(monkeypatch):
 
 def test_sdk_test_connectivity_hook_reports_probe_failure(monkeypatch):
     client = FakeClient(None)
-    client.wapi_request = lambda *args, **kwargs: (_ for _ in ()).throw(InfobloxApiError("unavailable"))
+    client.wapi_request = lambda *args, **kwargs: (_ for _ in ()).throw(
+        InfobloxApiError("unavailable")
+    )
     monkeypatch.setattr(sdk, "InfobloxClient", lambda asset: client)
     monkeypatch.setattr(
         sdk.app,
@@ -893,12 +1043,21 @@ def test_connectivity_logout_failure_preserves_probe_result(monkeypatch, probe_f
     client.wapi_request = request
     client.logout = logout
     monkeypatch.setattr(sdk, "InfobloxClient", lambda asset: client)
-    monkeypatch.setattr(sdk.app, "_build_magic_args", lambda function, *, soar: {"soar": soar, "asset": make_asset()})
+    monkeypatch.setattr(
+        sdk.app,
+        "_build_magic_args",
+        lambda function, *, soar: {"soar": soar, "asset": make_asset()},
+    )
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("test_connectivity")(soar=FakeSoar()) is not probe_failure
+    assert (
+        sdk.app.actions_manager.get_action("test_connectivity")(soar=FakeSoar())
+        is not probe_failure
+    )
     result = sdk.app.actions_manager.get_results()[before]
-    expected_message = "Connectivity test failed" if probe_failure else "Test connectivity successful"
+    expected_message = (
+        "Connectivity test failed" if probe_failure else "Test connectivity successful"
+    )
     assert result.get_message().endswith(expected_message)
     assert client.logout_called and client.closed
 
@@ -920,7 +1079,10 @@ def test_block_ip_uses_legacy_query_payload_and_sets_summary_and_message(monkeyp
     client.wapi_request = request
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("block_ip")(params, soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("block_ip")(params, soar=soar, asset=make_asset())
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     assert result.get_status() is True
@@ -969,7 +1131,12 @@ def test_list_rpz_empty_and_not_found_paths_keep_legacy_messages(monkeypatch):
     soar = FakeSoar()
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_rpz")(ListRpzParams(), soar=soar, asset=make_asset()) is False
+    assert (
+        sdk.app.actions_manager.get_action("list_rpz")(
+            ListRpzParams(), soar=soar, asset=make_asset()
+        )
+        is False
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     assert result.get_status() is False
@@ -978,26 +1145,45 @@ def test_list_rpz_empty_and_not_found_paths_keep_legacy_messages(monkeypatch):
 
     client.rpz_details = lambda *args, **kwargs: {"resource_not_found": True}
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_rpz")(ListRpzParams(), soar=FakeSoar(), asset=make_asset()) is False
+    assert (
+        sdk.app.actions_manager.get_action("list_rpz")(
+            ListRpzParams(), soar=FakeSoar(), asset=make_asset()
+        )
+        is False
+    )
     fallback = sdk.app.actions_manager.get_results()[before]
     assert fallback.get_message() == "This action gets the data from default network view only"
 
     timestamp = 1_700_000_000
-    client.rpz_details = lambda *args, **kwargs: [{"fqdn": "block.example", "rpz_last_updated_time": timestamp}]
+    client.rpz_details = lambda *args, **kwargs: [
+        {"fqdn": "block.example", "rpz_last_updated_time": timestamp}
+    ]
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_rpz")(ListRpzParams(), soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("list_rpz")(
+            ListRpzParams(), soar=FakeSoar(), asset=make_asset()
+        )
+        is True
+    )
     timestamp_result = sdk.app.actions_manager.get_results()[before]
     assert timestamp_result.get_data() == [
         {
             "fqdn": "block.example",
-            "rpz_last_updated_time": time.strftime(INFOBLOX_JSON_DATE_FORMAT, time.localtime(timestamp)),
+            "rpz_last_updated_time": time.strftime(
+                INFOBLOX_JSON_DATE_FORMAT, time.localtime(timestamp)
+            ),
         }
     ]
     assert timestamp_result.get_summary() == {"total_response_policy_zones": 1}
 
     client.rpz_details = lambda *args, **kwargs: []
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_rpz")(ListRpzParams(), soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("list_rpz")(
+            ListRpzParams(), soar=FakeSoar(), asset=make_asset()
+        )
+        is True
+    )
     empty = sdk.app.actions_manager.get_results()[before]
     assert empty.get_data() == []
     assert empty.get_summary() == {"total_response_policy_zones": 0}
@@ -1038,7 +1224,12 @@ def test_list_hosts_transforms_address_and_keeps_empty_success_message(monkeypat
     soar = FakeSoar()
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_hosts")(ListHostsParams(), soar=soar, asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("list_hosts")(
+            ListHostsParams(), soar=soar, asset=make_asset()
+        )
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     assert result.get_data() == [
@@ -1054,12 +1245,20 @@ def test_list_hosts_transforms_address_and_keeps_empty_success_message(monkeypat
     assert soar.message == ""
     assert calls == [
         ("/record:a", {"params": {"_return_fields": "ipv4addr,name,view,zone"}, "method": "get"}),
-        ("/record:aaaa", {"params": {"_return_fields": "ipv6addr,name,view,zone"}, "method": "get"}),
+        (
+            "/record:aaaa",
+            {"params": {"_return_fields": "ipv6addr,name,view,zone"}, "method": "get"},
+        ),
     ]
 
     client.paged_request = lambda endpoint, **kwargs: []
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("list_hosts")(ListHostsParams(), soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("list_hosts")(
+            ListHostsParams(), soar=FakeSoar(), asset=make_asset()
+        )
+        is True
+    )
     empty = sdk.app.actions_manager.get_results()[before]
     assert empty.get_data() == []
     assert empty.get_summary() == {"total_hosts": 0}
@@ -1083,14 +1282,26 @@ def test_unblock_domain_url_looks_up_hostname_and_deletes_existing_rule(monkeypa
     params = UnblockDomainParams(domain=f"{scheme}://example.com/file", rp_zone="block.example")
     before = len(sdk.app.actions_manager.get_results())
 
-    assert sdk.app.actions_manager.get_action("unblock_domain")(params, soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("unblock_domain")(
+            params, soar=FakeSoar(), asset=make_asset()
+        )
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_message() == "Domain unblocked successfully"
     assert result.get_data() == [{"reference_link": "existing-ref"}]
     assert calls == [
         (
             "/record:rpz:cname",
-            {"params": {"name": "example.com.block.example", "zone": "block.example", "view": "default"}, "method": "get"},
+            {
+                "params": {
+                    "name": "example.com.block.example",
+                    "zone": "block.example",
+                    "view": "default",
+                },
+                "method": "get",
+            },
         ),
         ("/existing-ref", {"method": "delete"}),
     ]
@@ -1100,23 +1311,36 @@ def test_unblock_domain_url_looks_up_hostname_and_deletes_existing_rule(monkeypa
 def test_unblock_domain_already_unblocked_uses_legacy_message_and_cookie(monkeypatch):
     client = FakeClient(None)
     rpz_calls = []
-    client.rpz_details = lambda *args, **kwargs: rpz_calls.append((args, kwargs)) or [{"rpz_policy": "GIVEN"}]
+    client.rpz_details = lambda *args, **kwargs: (
+        rpz_calls.append((args, kwargs)) or [{"rpz_policy": "GIVEN"}]
+    )
     requests = []
     client.wapi_request = lambda *args, **kwargs: requests.append((args, kwargs)) or []
     monkeypatch.setattr(action_common, "InfobloxClient", lambda asset: client)
     params = UnblockDomainParams(domain="example.com", rp_zone="block.example")
     before = len(sdk.app.actions_manager.get_results())
 
-    assert sdk.app.actions_manager.get_action("unblock_domain")(params, soar=FakeSoar(), asset=make_asset()) is True
+    assert (
+        sdk.app.actions_manager.get_action("unblock_domain")(
+            params, soar=FakeSoar(), asset=make_asset()
+        )
+        is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
     assert result.get_message() == "Domain already unblocked"
     assert result.get_data() == []
-    assert rpz_calls == [(({"fqdn": "block.example", "view": "default"},), {"allow_not_found": False})]
+    assert rpz_calls == [
+        (({"fqdn": "block.example", "view": "default"},), {"allow_not_found": False})
+    ]
     assert requests == [
         (
             ("/record:rpz:cname",),
             {
-                "params": {"name": "example.com.block.example", "zone": "block.example", "view": "default"},
+                "params": {
+                    "name": "example.com.block.example",
+                    "zone": "block.example",
+                    "view": "default",
+                },
                 "method": "get",
             },
         )
@@ -1148,7 +1372,11 @@ def test_unblock_domain_already_unblocked_uses_legacy_message_and_cookie(monkeyp
         (
             "/network?_return_fields=network&_return_fields=network_view",
             "?_return_fields=comment",
-            [("_return_fields", "network"), ("_return_fields", "network_view"), ("_return_fields", "comment")],
+            [
+                ("_return_fields", "network"),
+                ("_return_fields", "network_view"),
+                ("_return_fields", "comment"),
+            ],
             "https://grid.example/wapi/v2.3.1/network",
         ),
         (
@@ -1247,7 +1475,9 @@ def test_make_request_registered_action_uses_asset_auth_and_verification(
     asset = make_asset(verify_server_cert=False)
 
     before = len(sdk.app.actions_manager.get_results())
-    assert sdk.app.actions_manager.get_action("make_request")(params, soar=soar, asset=asset) is True
+    assert (
+        sdk.app.actions_manager.get_action("make_request")(params, soar=soar, asset=asset) is True
+    )
     result = sdk.app.actions_manager.get_results()[before]
 
     args, kwargs = session.call
@@ -1266,7 +1496,9 @@ def test_make_request_registered_action_uses_asset_auth_and_verification(
     ("asset_verify", "action_verify", "expected_verify"),
     [(False, None, False), (True, None, True), (False, True, True), (True, False, False)],
 )
-def test_make_request_configures_one_client_with_effective_tls(monkeypatch, asset_verify, action_verify, expected_verify):
+def test_make_request_configures_one_client_with_effective_tls(
+    monkeypatch, asset_verify, action_verify, expected_verify
+):
     session = Mock()
     session.request.return_value = Mock(status_code=200, text="{}")
     factory = Mock(return_value=session)
@@ -1277,7 +1509,9 @@ def test_make_request_configures_one_client_with_effective_tls(monkeypatch, asse
 
     assert (
         sdk.app.actions_manager.get_action("make_request")(
-            InfobloxMakeRequestParams(**inputs), soar=FakeSoar(), asset=make_asset(verify_server_cert=asset_verify)
+            InfobloxMakeRequestParams(**inputs),
+            soar=FakeSoar(),
+            asset=make_asset(verify_server_cert=asset_verify),
         )
         is True
     )
@@ -1310,7 +1544,9 @@ def test_make_request_rejects_paths_that_can_escape_wapi(endpoint):
         request_action.make_request(params, make_asset())
 
 
-@pytest.mark.parametrize("endpoint", ["/wapi", "/wapi/", "/wapi/v2", "/wapi/v2.3.1extra/network", "/wapi/v2..13/network"])
+@pytest.mark.parametrize(
+    "endpoint", ["/wapi", "/wapi/", "/wapi/v2", "/wapi/v2.3.1extra/network", "/wapi/v2..13/network"]
+)
 def test_make_request_rejects_invalid_version_before_client_creation(monkeypatch, endpoint):
     request_action = importlib.import_module("src.actions.make_request")
     monkeypatch.setattr(
@@ -1319,4 +1555,6 @@ def test_make_request_rejects_invalid_version_before_client_creation(monkeypatch
         lambda *args, **kwargs: pytest.fail("invalid version must fail before client creation"),
     )
     with pytest.raises(ActionFailure, match="invalid WAPI prefix"):
-        request_action.make_request(InfobloxMakeRequestParams(http_method="GET", endpoint=endpoint), make_asset())
+        request_action.make_request(
+            InfobloxMakeRequestParams(http_method="GET", endpoint=endpoint), make_asset()
+        )

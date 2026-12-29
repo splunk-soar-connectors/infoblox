@@ -51,7 +51,9 @@ class ListRpzOutput(ActionOutput):
         column_name="FQDN Of RPZ",
     )
     rpz_type: str | None = OutputField(example_values=["LOCAL"], column_name="Type")
-    rpz_policy: str | None = OutputField(example_values=["GIVEN"], column_name="RPZ Policy Override")
+    rpz_policy: str | None = OutputField(
+        example_values=["GIVEN"], column_name="RPZ Policy Override"
+    )
     network_view: str | None = OutputField(
         cef_types=["infoblox view"],
         example_values=["default"],
@@ -61,7 +63,9 @@ class ListRpzOutput(ActionOutput):
     rpz_priority: float | None = OutputField(example_values=[1], column_name="Priority")
     rpz_last_updated_time: str | None = OutputField(column_name="Last Updated")
     comment: str | None = OutputField(example_values=["Test comment"], column_name="Comment")
-    ref: str | None = OutputField(alias="_ref", example_values=["zone_rp/AA1aAa1aaAaa1Aa1aAa:test/default"])
+    ref: str | None = OutputField(
+        alias="_ref", example_values=["zone_rp/AA1aAa1aaAaa1Aa1aAa:test/default"]
+    )
     disable: bool | None = None
     ns_group: str | None = OutputField(example_values=["PRIMARY"])
     primary_type: str | None = OutputField(example_values=["Grid"])
@@ -86,7 +90,9 @@ def _list_rpz_handler(client: InfobloxClient, params: ListRpzParams) -> dict[str
     try:
         for row in rows:
             if row.get(INFOBLOX_LAST_UPDATED_TIME):
-                row[INFOBLOX_LAST_UPDATED_TIME] = time.strftime(INFOBLOX_JSON_DATE_FORMAT, time.localtime(row[INFOBLOX_LAST_UPDATED_TIME]))
+                row[INFOBLOX_LAST_UPDATED_TIME] = time.strftime(
+                    INFOBLOX_JSON_DATE_FORMAT, time.localtime(row[INFOBLOX_LAST_UPDATED_TIME])
+                )
             completed_rows.append(row)
     except Exception as error:
         return failed_outcome(error, data=completed_rows, summary=summary)

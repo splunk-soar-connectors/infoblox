@@ -15,10 +15,10 @@
 
 # Shared action behavior and messages.
 INFOBLOX_JSON_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
-INFOBLOX_HOST_INFO_UNAVAILABLE = (
-    "The host might not be available or could be using statically configured IP and belongs to non-default network view"
+INFOBLOX_HOST_INFO_UNAVAILABLE = "The host might not be available or could be using statically configured IP and belongs to non-default network view"
+INFOBLOX_RP_ZONE_POLICY_RULE_ERROR = (
+    "Policy rule of the Response Policy Zone must be 'GIVEN'.\nFound: '{rule_name}'"
 )
-INFOBLOX_RP_ZONE_POLICY_RULE_ERROR = "Policy rule of the Response Policy Zone must be 'GIVEN'.\nFound: '{rule_name}'"
 INFOBLOX_RP_ZONE_NOT_EXISTS = "Response Policy Zone with FQDN: '{fqdn_name}' does not exist"
 INFOBLOX_VALIDATE_MESSAGE = "Validating Response Policy Zone name and RPZ rule name"
 INFOBLOX_NETWORK_VIEW_INFO_UNAVAILABLE = "Network View information unavailable"
@@ -68,25 +68,29 @@ INFOBLOX_DOMAIN_ALREADY_BLOCKED = "Domain already blocked"
 INFOBLOX_DOMAIN_ALREADY_UNBLOCKED = "Domain already unblocked"
 INFOBLOX_BLOCK_DOMAIN_SUCCESS = "Domain blocked successfully"
 INFOBLOX_DOMAIN_UNBLOCK_SUCCESS = "Domain unblocked successfully"
-INFOBLOX_DOMAIN_EXISTS_NOT_IN_BLOCKED_STATE = (
-    "RPZ rule for specified domain already exists, But it is not of type 'Block Domain Name (No Such Domain) Rule'"
+INFOBLOX_DOMAIN_EXISTS_NOT_IN_BLOCKED_STATE = "RPZ rule for specified domain already exists, But it is not of type 'Block Domain Name (No Such Domain) Rule'"
+INFOBLOX_DOMAIN_NOT_IN_BLOCKED_STATE = (
+    "RPZ rule for specified domain is not of type 'Block Domain Name (No Such Domain) Rule'"
 )
-INFOBLOX_DOMAIN_NOT_IN_BLOCKED_STATE = "RPZ rule for specified domain is not of type 'Block Domain Name (No Such Domain) Rule'"
 INFOBLOX_INVALID_DOMAIN_PARAMETER = "Please provide a valid 'domain' parameter. {}"
 INFOBLOX_IP_ALREADY_BLOCKED = "IP/CIDR already blocked"
 INFOBLOX_IP_ALREADY_UNBLOCKED = "IP/CIDR already unblocked"
 INFOBLOX_BLOCK_IP_SUCCESS = "IP/CIDR blocked successfully"
 INFOBLOX_IP_UNBLOCK_SUCCESS = "IP/CIDR unblocked successfully"
 INFOBLOX_IP_VALIDATION_FAILED = "parameter 'ip' validation failed"
-INFOBLOX_IP_EXISTS_NOT_IN_BLOCKED_STATE = (
-    "RPZ rule for specified IP already exists, But it is not of type 'Block IP Address (No Such Domain) Rule'"
+INFOBLOX_IP_EXISTS_NOT_IN_BLOCKED_STATE = "RPZ rule for specified IP already exists, But it is not of type 'Block IP Address (No Such Domain) Rule'"
+INFOBLOX_IP_NOT_IN_BLOCKED_STATE = (
+    "RPZ rule for specified IP is not of type 'Block IP Address (No Such Domain) Rule'"
 )
-INFOBLOX_IP_NOT_IN_BLOCKED_STATE = "RPZ rule for specified IP is not of type 'Block IP Address (No Such Domain) Rule'"
 INFOBLOX_ERROR_SERVER_CONNECTION = "Connection failed"
 INFOBLOX_REST_RESP_OTHER_ERROR_MESSAGE = "Unknown error occurred"
-INFOBLOX_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or the action parameters."
+INFOBLOX_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or the action parameters."
+)
 INFOBLOX_ERROR_FROM_SERVER = "API failed\nStatus code: {status}\nDetail: {detail}"
-INFOBLOX_ERROR_JSON_PARSE = "Unable to parse the fields parameter into a dictionary.\nResponse text - {raw_text}"
+INFOBLOX_ERROR_JSON_PARSE = (
+    "Unable to parse the fields parameter into a dictionary.\nResponse text - {raw_text}"
+)
 INFOBLOX_PAGINATION_MAX_ERROR_FORMAT = "Stopped pagination after the maximum of {max_pages} pages"
 INFOBLOX_PAGINATION_REPEAT_ERROR = "Stopped pagination because the server repeated next_page_id"
 INFOBLOX_PAGE_COUNT = "Making paged request... #{0}"
@@ -158,6 +162,4 @@ INFOBLOX_REST_RESPONSE_MESSAGES = {
     INFOBLOX_REST_RESP_METHOD_NOT_ALLOWED: INFOBLOX_REST_RESP_METHOD_NOT_ALLOWED_MESSAGE,
     INFOBLOX_REST_RESP_INTERNAL_SERVER_ERROR: INFOBLOX_REST_RESP_INTERNAL_SERVER_ERROR_MESSAGE,
 }
-INFOBLOX_LIST_RP_ZONE_PARAMS = (
-    "rpz_policy,fqdn,rpz_severity,disable,rpz_type,primary_type,ns_group,network_view,rpz_priority,rpz_last_updated_time,comment,substitute_name"
-)
+INFOBLOX_LIST_RP_ZONE_PARAMS = "rpz_policy,fqdn,rpz_severity,disable,rpz_type,primary_type,ns_group,network_view,rpz_priority,rpz_last_updated_time,comment,substitute_name"
