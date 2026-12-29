@@ -241,7 +241,8 @@ def test_later_row_error_preserves_completed_rows_and_summary(monkeypatch, case)
     assert result.get_summary() == expected_summary
     assert soar.get_summary().model_dump(exclude_unset=True) == expected_summary
     assert result.get_message().startswith("Exception occurred. Error message:")
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 @pytest.mark.parametrize(
@@ -321,7 +322,8 @@ def test_logout_failure_does_not_rewrite_business_result(monkeypatch, business_f
     )
     assert logged_errors[0][0] == "Infoblox logout failed: %s"
     assert str(logged_errors[0][1]) == "Logout failed"
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 def test_registered_network_view_action_executes_and_normalizes_output(monkeypatch):
@@ -352,7 +354,8 @@ def test_registered_network_view_action_executes_and_normalizes_output(monkeypat
     assert soar.message == ""
     assert soar.summary.total_network_view == 1
     assert client.requests == [("paged", "/networkview", {"method": "get"})]
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 @pytest.mark.parametrize("is_noop", [False, True])
@@ -402,7 +405,8 @@ def test_mutations_return_typed_outputs_and_preserve_empty_noops(
     assert result.get_message() == expected_message
     assert result.get_summary() == {}
     assert result.get_param() == params.model_dump(by_alias=True)
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 @pytest.mark.parametrize("include_null", [False, True])
@@ -428,7 +432,8 @@ def test_network_views_return_typed_outputs_with_sdk_normalization(monkeypatch, 
     assert outputs[0].model_dump(by_alias=True) == expected
     assert soar.get_summary().model_dump() == {"total_network_view": 1}
     assert ("comment" in row) is include_null
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
     before = len(sdk.app.actions_manager.get_results())
     assert (
@@ -496,7 +501,8 @@ def test_typed_action_failures_preserve_message_and_parameters(monkeypatch, acti
     assert result.get_message() == "API failed Status code: 403 Detail: Forbidden"
     assert result.get_param() == params.model_dump(by_alias=True)
     assert soar.get_message() == result.get_message()
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 def test_list_network_view_empty_response_matches_legacy_error(monkeypatch):
@@ -682,7 +688,8 @@ def test_get_system_info_preserves_types_and_has_no_time_filter(monkeypatch):
     }
     lease_query = client.requests[0][2]["params"]
     assert lease_query["address"] == "10.0.0.5"
-    assert "start_time" not in lease_query and "end_time" not in lease_query
+    assert "start_time" not in lease_query
+    assert "end_time" not in lease_query
     assert client.requests[1] == (
         "request",
         "/record:a",
@@ -1004,7 +1011,8 @@ def test_sdk_test_connectivity_hook_invokes_the_asset_check(monkeypatch):
     action = sdk.app.actions_manager.get_action("test_connectivity")
     assert action(soar=FakeSoar()) is True
     assert client.requests[0] == ("request", "/?_schema", {"method": "get", "timeout": 30})
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 def test_sdk_test_connectivity_hook_reports_probe_failure(monkeypatch):
@@ -1023,7 +1031,8 @@ def test_sdk_test_connectivity_hook_reports_probe_failure(monkeypatch):
     assert action(soar=FakeSoar()) is False
     result = sdk.app.actions_manager.get_results()[-1]
     assert result.get_message().endswith("Connectivity test failed")
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 @pytest.mark.parametrize("probe_failure", [False, True])
@@ -1058,7 +1067,8 @@ def test_connectivity_logout_failure_preserves_probe_result(monkeypatch, probe_f
         "Connectivity test failed" if probe_failure else "Test connectivity successful"
     )
     assert result.get_message().endswith(expected_message)
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 def test_block_ip_uses_legacy_query_payload_and_sets_summary_and_message(monkeypatch):
@@ -1304,7 +1314,8 @@ def test_unblock_domain_url_looks_up_hostname_and_deletes_existing_rule(monkeypa
         ),
         ("/existing-ref", {"method": "delete"}),
     ]
-    assert client.logout_called and client.closed
+    assert client.logout_called
+    assert client.closed
 
 
 def test_unblock_domain_already_unblocked_uses_legacy_message_and_cookie(monkeypatch):
