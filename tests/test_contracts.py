@@ -18,7 +18,6 @@ from typing import get_args
 
 import pytest
 
-
 sdk = importlib.import_module("src.app")
 
 # Parameter tuples: data type, required flag, default, description.

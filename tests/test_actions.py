@@ -38,7 +38,6 @@ from src.asset import Asset
 from src.consts import INFOBLOX_HOST_INFO_UNAVAILABLE, INFOBLOX_JSON_DATE_FORMAT
 from src.infoblox_client import InfobloxApiError
 
-
 sdk = importlib.import_module("src.app")
 
 

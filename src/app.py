@@ -30,7 +30,6 @@ from .consts import (
 )
 from .infoblox_client import InfobloxApiError, InfobloxClient, exception_message
 
-
 logger = getLogger()
 
 

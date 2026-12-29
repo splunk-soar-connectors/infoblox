@@ -50,7 +50,6 @@ from .consts import (
     INFOBLOX_RP_ZONE_DETAILS_ENDPOINT,
 )
 
-
 logger = getLogger()
 
 

@@ -27,7 +27,6 @@ from ..asset import Asset
 from ..consts import INFOBLOX_IP_VALIDATION_FAILED
 from ..infoblox_client import InfobloxApiError, InfobloxClient, exception_message
 
-
 logger = getLogger()
 
 
